@@ -7,7 +7,7 @@ import sys
 def main():
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'cal.settings')
     try:
-        from django.core.management import execute_from_command_line  # noqa: PLC0415
+        from django.core.management import execute_from_command_line
     except ImportError as exc:
         msg = (
             "Couldn't import Django. Are you sure it's installed "
@@ -15,7 +15,7 @@ def main():
             "Did you forget to activate a virtual environment?"
         )
         raise ImportError(
-            msg
+            msg,
         ) from exc
     execute_from_command_line(sys.argv)
 

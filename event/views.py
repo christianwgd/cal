@@ -1,25 +1,19 @@
-import json
 import datetime
-
-from dateutil import parser, relativedelta
+import json
 
 from bootstrap_modal_forms.generic import BSModalUpdateView
-from django.urls import reverse
-from django.utils import formats
+from dateutil import parser, relativedelta
 from django.http import HttpResponse, JsonResponse
-from django.utils import timezone
-from django.views.generic import ListView, UpdateView
+from django.urls import reverse
+from django.utils import formats, timezone
 from django.utils.translation import gettext_lazy as _
-
+from django.views.generic import ListView, UpdateView
 from icalendar import Alarm, vText
 from icalendar import Calendar as iCalendar
 from icalendar import Event as icalEvent
 
-from event.forms import EventUpdateForm, EventForm
-from event.models import (
-    Event, Calendar, Category,
-    CONTENT_STATUS_PUBLISHED
-)
+from event.forms import EventForm, EventUpdateForm
+from event.models import CONTENT_STATUS_PUBLISHED, Calendar, Category, Event
 
 
 class EventCalendarView(ListView):
@@ -66,12 +60,12 @@ def events_as_json(request, calendar=None):
         events = Event.objects.filter(
             calendar__slug=calendar,
             date__range=(von, bis),
-            state=CONTENT_STATUS_PUBLISHED
+            state=CONTENT_STATUS_PUBLISHED,
         ).order_by('date')
     else:
         events = Event.objects.filter(
             date__range=(von, bis),
-            state=CONTENT_STATUS_PUBLISHED
+            state=CONTENT_STATUS_PUBLISHED,
         ).order_by('date')
     for event in events:
         cal_item = {
@@ -80,7 +74,7 @@ def events_as_json(request, calendar=None):
             'icon': event.calendar.icon,
             'textColor': event.category.color,
             'borderColor': event.category.bg_color,
-            'backgroundColor': event.category.bg_color
+            'backgroundColor': event.category.bg_color,
         }
         cal.append(cal_item)
 
@@ -95,7 +89,7 @@ def sync_ical(request, cal_slug, alarm_time=None):
     events = Event.objects.filter(
         calendar=calendar,
         date__gte=now,
-        state=CONTENT_STATUS_PUBLISHED
+        state=CONTENT_STATUS_PUBLISHED,
     ).order_by('date')
 
     if alarm_time is None:
@@ -141,7 +135,7 @@ def event_list(request, calendar, category):
     events = Event.objects.filter(
         calendar__slug=calendar,
         category__slug=category,
-        date__gte=timezone.now()
+        date__gte=timezone.now(),
     ).order_by('date')
 
     jsn_events = []
@@ -150,7 +144,7 @@ def event_list(request, calendar, category):
             'id': event.id,
             'date': formats.date_format(event.date, "SHORT_DATE_FORMAT"),
             'calendar': event.calendar.name,
-            'category': event.category.name
+            'category': event.category.name,
         }
         jsn_events.append(jsn_event)
 
@@ -160,25 +154,20 @@ def event_list(request, calendar, category):
 def get_category_options(request, cal_slug):
 
     calendar = Calendar.objects.get(slug=cal_slug)
-    cat_options = []
-    for category in calendar.categories.all():
-        cat_options.append({
-            'value': category.slug,
-            'name': category.name
-        })
-
+    categories = calendar.categories.all()
+    cat_options = [{'value': category.slug, 'name': category.name} for category in categories]
     return JsonResponse(cat_options, safe=False)
 
 
 def create_event(request, cal_slug, cat_slug, dat_str):
-    date = datetime.datetime.strptime(dat_str, '%Y-%m-%d')
+    date = datetime.datetime.strptime(dat_str, '%Y-%m-%d').astimezone()
     calendar = Calendar.objects.get(slug=cal_slug)
     category = Category.objects.get(slug=cat_slug)
     Event.objects.create(
         date=date,
         calendar=calendar,
         category=category,
-        state=CONTENT_STATUS_PUBLISHED
+        state=CONTENT_STATUS_PUBLISHED,
     )
     return JsonResponse('', safe=False)
 

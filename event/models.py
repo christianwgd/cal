@@ -1,13 +1,13 @@
-from datetime import datetime, date
+from datetime import date, datetime
 
 import requests
+from colorful.fields import RGBColorField
 from django.conf import settings
-from django.db import models
 from django.contrib import auth
+from django.db import models
 from django.utils.text import slugify
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
-from colorful.fields import RGBColorField
 from icecream import ic
 
 User = auth.get_user_model()
@@ -94,7 +94,7 @@ class City(models.Model):
                 defaults={
                     'item_id': city['id'],
                     'slug': slugify(city['name'][:49]),
-                }
+                },
             )
             if not created:
                 location.item_id = city['id']
@@ -110,8 +110,8 @@ class City(models.Model):
                 defaults={
                     'item_id': street['id'],
                     'slug': slugify(street['name'][:49]),
-                    'city': self
-                }
+                    'city': self,
+                },
             )
             if not created:
                 location.name = street['name']
@@ -145,8 +145,8 @@ class Street(models.Model):
                 defaults={
                     'item_id': cat['id'],
                     'slug': slugify(cat['name'][:49]),
-                    'bg_color': f"#{cat['farbeRgb']}"
-                }
+                    'bg_color': f"#{cat['farbeRgb']}",
+                },
             )
             if not created:
                 category.item_id = cat['id']
@@ -187,7 +187,7 @@ class Calendar(models.Model):
     )
     icon = models.CharField(
         max_length=20, verbose_name=_('Icon'),
-        blank=True, null=True
+        blank=True, null=True,
     )
     slug = models.SlugField(blank=True, null=True)
     default = models.BooleanField(default=False, verbose_name=_('Default'))
@@ -203,7 +203,7 @@ class Calendar(models.Model):
             if Category.objects.filter(item_id=termin['bezirk']['fraktionId']).exists():
                 category = Category.objects.get(item_id=termin['bezirk']['fraktionId'])
                 if category in self.categories.all():
-                    dt = datetime.strptime(termin['datum'], '%Y-%m-%d').date()
+                    dt = datetime.strptime(termin['datum'], '%Y-%m-%d').astimezone().date()
                     if dt > first_of_year:
                         ic(dt, category)
                         event, created = Event.objects.get_or_create(
@@ -211,8 +211,8 @@ class Calendar(models.Model):
                             category=category,
                             defaults={
                                 'calendar': self,
-                                'state': CONTENT_STATUS_PUBLISHED
-                            }
+                                'state': CONTENT_STATUS_PUBLISHED,
+                            },
                         )
                         if not created:
                             event.version += 1
@@ -234,20 +234,20 @@ class Event(models.Model):
         super().save(*args, **kwargs)
 
     date = models.DateField(
-        auto_now_add=False, verbose_name=_('Date')
+        auto_now_add=False, verbose_name=_('Date'),
     )
     calendar = models.ForeignKey(
         Calendar, on_delete=models.PROTECT, verbose_name=_('Calendar'),
-        related_name='events'
+        related_name='events',
     )
     category = models.ForeignKey(
-        Category, on_delete=models.PROTECT, verbose_name=_('Category')
+        Category, on_delete=models.PROTECT, verbose_name=_('Category'),
     )
     state = models.IntegerField(
         verbose_name=_('State'),
         choices=CONTENT_STATUS_CHOICES, default=CONTENT_STATUS_PUBLISHED,
-        help_text=_("With Draft chosen, will only be shown for admin users on the site.")
+        help_text=_("With Draft chosen, will only be shown for admin users on the site."),
     )
     version = models.PositiveSmallIntegerField(
-        verbose_name=_('Version'), default=0
+        verbose_name=_('Version'), default=0,
     )

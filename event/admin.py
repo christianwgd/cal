@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.utils.translation import gettext_lazy as _
 
-from event.models import Event, Category, Calendar, City, Street
+from event.models import Calendar, Category, City, Event, Street
 
 
 @admin.register(Category)

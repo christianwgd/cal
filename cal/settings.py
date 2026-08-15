@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import sys
 from pathlib import Path
 
-
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = Path(Path(Path(__file__).resolve()).parent).parent
 PROJECT_APP_PATH = Path(Path(__file__).resolve()).parent
@@ -124,10 +123,10 @@ CKEDITOR_CONFIGS = {
             ["Image", "Table", "Link", "Unlink", "Iframe"],
             ['Undo', 'Redo'],
             ["Source"],
-            ["Maximize"]
+            ["Maximize"],
         ],
         'extraAllowedContent': 'iframe[*]',
-    }
+    },
 }
 CKEDITOR_UPLOAD_PATH = "uploads/"
 CKEDITOR_RESTRICT_BY_USER = True

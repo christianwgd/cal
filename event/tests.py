@@ -1,13 +1,13 @@
 import datetime
 import json
 
-from django.test import TestCase
 from django.contrib import auth
+from django.test import TestCase
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils.timezone import now
 
-from event.models import Category, City, Street, Calendar, Event, CONTENT_STATUS_PUBLISHED
+from event.models import CONTENT_STATUS_PUBLISHED, Calendar, Category, City, Event, Street
 
 User = auth.get_user_model()
 
@@ -51,7 +51,7 @@ class CityTests(TestCase):
         self.assertTrue(cities.count() > 0)
         self.assertEqual(
             cities.get(name='Senden').slug,
-            slugify(cities.get(name='Senden').name)
+            slugify(cities.get(name='Senden').name),
         )
 
     def test_update_streets(self):
@@ -62,7 +62,7 @@ class CityTests(TestCase):
         self.assertTrue(streets.count() > 0)
         self.assertEqual(
             streets.filter(name='Wienkamp').first().slug,
-            slugify(streets.filter(name='Wienkamp').first().name)
+            slugify(streets.filter(name='Wienkamp').first().name),
         )
 
 
@@ -83,7 +83,7 @@ class StreetTests(TestCase):
         self.assertTrue(categories.count() > 0)
         self.assertEqual(
             categories.get(name='Gelbe Tonne').slug,
-            slugify(categories.get(name='Gelbe Tonne').name)
+            slugify(categories.get(name='Gelbe Tonne').name),
         )
 
 
@@ -99,7 +99,7 @@ class CalendarTest(TestCase):
             slug=slugify(self.street),
             city=self.city,
             default=True,
-            owner=User.objects.create(username='username')
+            owner=User.objects.create(username='username'),
         )
 
     def test_calendar_str(self):
@@ -143,7 +143,7 @@ class CalendarTest(TestCase):
             calendar=self.calendar,
             category=category,
             state=CONTENT_STATUS_PUBLISHED,
-            version=0
+            version=0,
         )
         get_params = f'?start={year}-{month}-01&end={year}-{month}-28'
         url = reverse('event:events') + get_params

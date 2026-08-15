@@ -1,5 +1,5 @@
 from bootstrap_modal_forms.forms import BSModalModelForm
-from django.forms import ModelForm, DateInput
+from django.forms import DateInput, ModelForm
 
 from event.models import Event
 
@@ -8,9 +8,9 @@ class EventForm(ModelForm):
 
     class Meta:
         model = Event
-        exclude = ['version', 'state', 'calendar']
+        fields = ["category", "date"]
         widgets = {
-            'date': DateInput(attrs={'type': 'date'},),
+            'date': DateInput(attrs={'type': 'date'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -27,5 +27,5 @@ class EventUpdateForm(BSModalModelForm):
         model = Event
         exclude = ['version', 'state', 'calendar']
         widgets = {
-            'date': DateInput(attrs={'type': 'date'},),
+            'date': DateInput(attrs={'type': 'date'}),
         }
