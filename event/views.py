@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import json
 
 from bootstrap_modal_forms.generic import BSModalUpdateView
@@ -160,7 +160,7 @@ def get_category_options(request, cal_slug):
 
 
 def create_event(request, cal_slug, cat_slug, dat_str):
-    date = datetime.datetime.strptime(dat_str, '%Y-%m-%d').astimezone()
+    date = dt.datetime.strptime(dat_str, '%Y-%m-%d').astimezone()
     calendar = Calendar.objects.get(slug=cal_slug)
     category = Category.objects.get(slug=cat_slug)
     Event.objects.create(

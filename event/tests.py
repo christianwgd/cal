@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import json
 
 from django.contrib import auth
@@ -139,7 +139,7 @@ class CalendarTest(TestCase):
         year = now().year
         month = now().month
         event = Event.objects.create(
-            date = datetime.date(year, month, 15),
+            date = dt.date(year, month, 15),
             calendar=self.calendar,
             category=category,
             state=CONTENT_STATUS_PUBLISHED,
